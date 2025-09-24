@@ -39,11 +39,10 @@ export default function LoginPage() {
       console.log(response)
       localStorage.setItem('accessToken',response.data.data.accessToken)
       localStorage.setItem('role',response.data.data.role)
-      console.log(response.data.data.role)
       showToast("logged in successfully")
       
     } catch (error) {
-      showToast("failed to login")
+      showToast(error.response.data.message)
     }
 
   };
@@ -55,7 +54,7 @@ export default function LoginPage() {
 
 const role = localStorage.getItem("role")
   if(role =="admin"){
-    return <Navigate to="/admin" replace />;
+    return <Navigate to="/admin/home" replace />;
   }else if (role =="user"){
     return <Navigate to="/user" replace />
   }else{

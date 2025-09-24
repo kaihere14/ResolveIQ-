@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react'
+import { Outlet, Link } from "react-router-dom";
 import axios from 'axios'
 import { Navigate } from 'react-router-dom'
+import Navbar from './Navbar'
+import { TbDoorExit } from "react-icons/tb";
+
+
 
 const Admin = () => {
+ 
+
+
+
   const [isAdmin, setAdmin] = useState(null) // null = unknown, true/false after check
   const[isLogout,setIsLogut]= useState(false)
-  const handleLogout = ()=>{
-    localStorage.setItem('role','')
-    localStorage.setItem('accessToken','')
-    setIsLogut(true)
-  }
+
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -23,7 +28,7 @@ const Admin = () => {
         localStorage.setItem('role','admin')
         setAdmin(true)
       } catch (error) {
-        localStorage.setItem("role","user")
+        localStorage.setItem("role","")
         setAdmin(false)
       }
     }
@@ -46,10 +51,15 @@ const Admin = () => {
 
   // admin
   return (
-  <div className='flex w-full h-screen flex-col justify-center items-center'>
-      <h1>Admin hun doston</h1>
-      <button onClick={handleLogout} className='border p-3'>Log out</button>
-  </div>)
+    <>
+    <div className="bg-[#F4F6F8] w-full min-h-screen">
+      <div className="min-w-90 h-screen mx-5">
+        <Navbar />
+        <Outlet/>
+      </div>
+    </div>
+  </>
+  )
 }
 
 export default Admin

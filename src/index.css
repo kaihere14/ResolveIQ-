@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  src: url("../src/font/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-weight: 100 900; /* Variable font covers full range */
+  font-style: normal;
+}
+
+/* Apply Inter globally */
+* {
+  font-family: "Inter", sans-serif;
+}

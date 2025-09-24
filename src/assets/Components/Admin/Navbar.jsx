@@ -1,0 +1,71 @@
+import React ,{useState}from 'react'
+import { NavLink } from 'react-router-dom'
+import { BsHddNetworkFill } from "react-icons/bs";
+import { TbDoorExit } from "react-icons/tb";
+import { Navigate } from 'react-router-dom';
+
+const Navbar = () => {
+    const[isLogout,setIsLogut]= useState(false)
+    const handleLogout = ()=>{
+        localStorage.setItem('role','')
+        localStorage.setItem('accessToken','')
+        setIsLogut(true)
+      }
+      if(isLogout === true){
+        return <Navigate to="/login" />
+      }
+  return (
+    <div className='min-w-90 sticky top-2 bg-[#1F3A93]/10 backdrop-blur-[7px] rounded-4xl py-3 px-6 flex justify-between items-center shadow-sm'>
+        <div className="logo bg-white/20 backdrop-blur-[12px] p-3 rounded-2xl hover:bg-white/30 transition-colors duration-200">
+            <BsHddNetworkFill className='text-2xl text-[#1F3A93] hover:text-[#3498DB] transition-colors duration-200' />
+        </div>
+        
+        <div className="center flex gap-6">
+            <NavLink
+                to="/admin/home"
+                className={({ isActive }) =>
+                    `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                     ${isActive 
+                        ? "text-[#3498DB] bg-white/20" 
+                        : "text-gray-600 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                }
+            >
+                Home
+            </NavLink>
+
+            <NavLink
+                to="/admin/user-register"
+                className={({ isActive }) =>
+                    `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                     ${isActive 
+                        ? "text-[#3498DB] bg-white/20" 
+                        : "text-gray-600 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                }
+            >
+                User
+            </NavLink>
+
+            <NavLink
+                to="/offer"
+                className={({ isActive }) =>
+                    `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                     ${isActive 
+                        ? "text-[#3498DB] bg-white/20" 
+                        : "text-gray-600 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                }
+            >
+                Offer
+            </NavLink>
+        </div>
+        
+        <div className="right">
+            <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-red-500 font-medium transition-colors duration-200 rounded-lg hover:bg-white/10 ">
+                <span>Logout</span>
+                <TbDoorExit className="text-lg" /> 
+            </button>
+        </div>      
+    </div>
+  )
+}
+
+export default Navbar

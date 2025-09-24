@@ -5,8 +5,11 @@ import './index.css'
 import App from './App.jsx'
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Login from './assets/Components/Login.jsx';
-import Admin from './assets/Components/admin.jsx';
+import Admin from './assets/Components/Admin/Admin.jsx';
 import User from './assets/Components/User.jsx';
+import UserRegister from './assets/Components/Admin/UserRegister.jsx';
+import HomeAdmin from './assets/Components/Admin/HomeAdmin.jsx';
+import Offer from './assets/Components/Offer.jsx';
 
 const router = createBrowserRouter([
   {
@@ -19,7 +22,21 @@ const router = createBrowserRouter([
   },
   {
     path: "/admin",
-    element: <Admin/>,
+    element: <Admin />,  // parent route
+    children: [
+      {
+        path: "home",   // -> /admin/user
+        element: <HomeAdmin />,
+      },
+      {
+        path: "user-register",   // -> /admin/user
+        element: <UserRegister />,
+      },
+      {
+        path: "offer",  // -> /admin/offer
+        element: <Offer />,
+      },
+    ],
   },
   {
     path: "/user",
