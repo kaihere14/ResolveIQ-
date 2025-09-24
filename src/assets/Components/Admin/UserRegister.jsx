@@ -52,17 +52,17 @@ const UserRegister = () => {
   };
 
   const handleSubmit = async () => {
+    if (!validateForm()) return;
     setIsSubmitting(true);
     try {
       const respone = await axios.post("http://localhost:3000/api/users/register",formData)
-      console.log("registered")
+      console.log(respone)
       setIsSubmitting(false)
       toast.success(`User "${formData.username}" has been successfully created!`);
       setFormData({ username: '', email: '', password: '', role: 'user' });
     } catch (error) {
-      console.log(error)
       setIsSubmitting(false)
-      toast.error('Failed to create user. Please try again.');
+      toast.error(error.response.data.message || 'Failed to create user. Please try again.');
     }
    
   };
