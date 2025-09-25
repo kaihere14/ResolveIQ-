@@ -19,7 +19,7 @@ const User = () => {
       <>
       <div className="bg-[#F4F6F8] w-full min-h-screen">
         <div className="min-w-90 h-screen mx-5">
-          <Navbar />
+          
     
           <div className="mt-60 h-full flex flex-col items-center ">
             <h1 className="text-2xl font-semibold text-gray-800">User hun doston</h1>

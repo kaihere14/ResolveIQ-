@@ -4,17 +4,18 @@ import Navbar from './assets/Components/Admin/Navbar'
 
 function App() {
   const [islogin,setislogin] = useState('false')
-
-  if(!islogin){
-    return <Navigate to="/login" />
-  }else{
-    return (
-      <>
-      <Navbar/>
-       <div className='text-2xl text-black'>Hello comming soon...</div>
-      </>
-    )
+  const role = localStorage.getItem('role')
+  if(role==="admin"){
+  return <Navigate to={"/admin/home" }/>
   }
+  if(role==="user"){
+    return <Navigate to={"/user"}/>
+  }
+
+    return (
+      <Navigate to={"/login"} />
+    )
+
   
 }
 
