@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Outlet, Link } from "react-router-dom";
+import React, { useEffect, useState  } from 'react'
+import { Outlet, Link ,useLocation } from "react-router-dom";
 import axios from 'axios'
 import { Navigate } from 'react-router-dom'
 import Navbar from './Navbar'
@@ -7,17 +7,21 @@ import { TbDoorExit } from "react-icons/tb";
 
 
 
+
+
 const Admin = () => {
  
 
 
-
+  const location = useLocation();
   const [isAdmin, setAdmin] = useState(null) // null = unknown, true/false after check
   const[isLogout,setIsLogut]= useState(false)
 
 
   useEffect(() => {
     const checkAdmin = async () => {
+      
+      console.log('runned')
       const accessToken = localStorage.getItem("accessToken")
       try {
         await axios.get("http://localhost:3000/api/users/admin", {
@@ -34,7 +38,7 @@ const Admin = () => {
     }
 
     checkAdmin()
-  }, [])
+  }, [location.pathname])
 
   // still checking
   if (isAdmin === null) {
@@ -52,7 +56,7 @@ const Admin = () => {
   // admin
   return (
     <>
-    <div className="bg-[#F4F6F8] w-full min-h-screen">
+    <div className="bg-[#F4F6F8] w-full">
       <div className="min-w-90 h-screen mx-5">
         <Navbar />
         <Outlet/>

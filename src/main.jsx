@@ -25,7 +25,7 @@ const router = createBrowserRouter([
     element: <Admin />,  // parent route
     children: [
       {
-        path: "home",   // -> /admin/user
+        path: "home",   // -> /admin/home
         element: <HomeAdmin />,
       },
       {

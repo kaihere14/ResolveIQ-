@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { UserPlus, Eye, EyeOff, Mail, User, Lock, CheckCircle, AlertCircle } from 'lucide-react';
-
-import axios from 'axios';
-import { ToastContainer, toast } from 'react-toastify';
+import { UserPlus, Eye, EyeOff, Mail, User, Lock, AlertCircle, Shield, UserCheck } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import axios from "axios"
 
 const UserRegister = () => {
   const [formData, setFormData] = useState({
@@ -29,8 +29,13 @@ const UserRegister = () => {
   };
 
   const fetchUsers = async ()=>{
+    const accessToken = localStorage.getItem("accessToken")
     try {
-      const response = await axios.get("http://localhost:3000/api/users/fetchUser")
+      const response = await axios.get("http://localhost:3000/api/users/fetchUser",{
+        headers:{
+          Authorization: `Bearer ${accessToken}`,
+        }
+      })
       setUserData(response.data.data.slice().reverse());
     } catch (error) {
       setUserData([{username:`failed to fetch data : ${error}` }])
@@ -74,127 +79,216 @@ const UserRegister = () => {
     if (!validateForm()) return;
     setIsSubmitting(true);
     try {
-      const respone = await axios.post("http://localhost:3000/api/users/register",formData)
-      console.log(respone)
-      setIsSubmitting(false)
+      const response = await fetch("http://localhost:3000/api/users/register", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create user');
+      }
+      
+      const result = await response.json();
+      console.log(result);
+      setIsSubmitting(false);
+      
+      // Show success message (you can replace with your toast)
       toast.success(`User "${formData.username}" has been successfully created!`);
+      
       setFormData({ username: '', email: '', password: '', role: 'user' });
-      fetchUsers()
+      fetchUsers();
     } catch (error) {
-      setIsSubmitting(false)
-      toast.error(error.response.data.message || 'Failed to create user. Please try again.');
+      setIsSubmitting(false);
+      // Show error message (you can replace with your toast)
+      toast.error(error.message || 'Failed to create user. Please try again.');
     }
   };
 
   return (
-    <div>
-      <div className='min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex'>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-blue-50">
+      <div className='flex flex-col lg:flex-row min-h-screen'>
         
         {/* Registration Section */}
-        <div className="register w-1/2 flex justify-center items-center p-8">
-          <div className="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-lg border border-gray-100/50 backdrop-blur-sm">
+        <div className="w-full lg:w-1/2 flex justify-center items-center p-4 lg:p-8">
+          <div className="bg-white rounded-2xl shadow-xl p-6 lg:p-10 w-full max-w-lg border border-gray-200">
             
             {/* Header */}
-            <div className="text-center mb-10">
-              <div className="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl">
-                <UserPlus className="text-white" size={28} />
+            <div className="text-center mb-8">
+              <div className="bg-gradient-to-r from-slate-600 to-slate-700 w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <UserPlus className="text-white" size={24} />
               </div>
-              <h2 className="text-4xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-3">Add New User</h2>
-              <p className="text-gray-500 text-lg">Create a new user account</p>
+              <h2 className="text-3xl font-bold text-slate-800 mb-2">Add New User</h2>
+              <p className="text-slate-600">Create a new user account</p>
             </div>
 
             {/* Form */}
-            <div className='flex flex-col space-y-8'>
+            <div className='flex flex-col space-y-6'>
               
               {/* Username Field */}
               <div className="relative">
-                <label className="block text-sm font-semibold text-gray-700 mb-3">Username</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Username</label>
                 <div className="relative group">
-                  <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={20} />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-slate-600 transition-colors" size={18} />
                   <input 
                     type="text" 
                     name="username"
                     value={formData.username}
                     onChange={handleInputChange}
                     placeholder='Enter username'
-                    className={`w-full pl-12 pr-5 py-4 border-2 rounded-2xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-100 text-gray-700 placeholder-gray-400 ${
+                    className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 placeholder-slate-400 ${
                       errors.username 
-                        ? 'border-red-400 bg-red-50 focus:border-red-500' 
+                          ? 'border-red-300 bg-red-50 focus:border-red-400' 
                         : formData.username 
-                          ? 'border-emerald-400 bg-emerald-50 focus:border-emerald-500' 
-                          : 'border-gray-200 bg-gray-50 hover:border-gray-300 focus:border-blue-500 hover:bg-white focus:bg-white'
+                          ? 'border-green-300 bg-green-50 focus:border-green-400' 
+                          : 'border-slate-300 bg-white hover:border-slate-400 focus:border-slate-500'
                     }`}
                   />
                 </div>
                 {errors.username && (
-                  <div className="flex items-center gap-2 mt-3 text-red-600 text-sm">
-                    <AlertCircle size={16} className="flex-shrink-0" />
+                  <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                    <AlertCircle size={14} className="flex-shrink-0" />
                     {errors.username}
-                  </div>
-                )}
-              </div>
-
-              {/* Password Field */}
-              <div className="relative">
-                <label className="block text-sm font-semibold text-gray-700 mb-3">Password</label>
-                <div className="relative group">
-                  <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={20} />
-                  <input 
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    placeholder='Enter password'
-                    className={`w-full pl-12 pr-14 py-4 border-2 rounded-2xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-100 text-gray-700 placeholder-gray-400 ${
-                      errors.password 
-                        ? 'border-red-400 bg-red-50 focus:border-red-500' 
-                        : formData.password 
-                          ? 'border-emerald-400 bg-emerald-50 focus:border-emerald-500' 
-                          : 'border-gray-200 bg-gray-50 hover:border-gray-300 focus:border-blue-500 hover:bg-white focus:bg-white'
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-                {errors.password && (
-                  <div className="flex items-center gap-2 mt-3 text-red-600 text-sm">
-                    <AlertCircle size={16} className="flex-shrink-0" />
-                    {errors.password}
                   </div>
                 )}
               </div>
 
               {/* Email Field */}
               <div className="relative">
-                <label className="block text-sm font-semibold text-gray-700 mb-3">Email</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Email</label>
                 <div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={20} />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-slate-600 transition-colors" size={18} />
                   <input 
                     type="email" 
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder='Enter email'
-                    className={`w-full pl-12 pr-5 py-4 border-2 rounded-2xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-100 text-gray-700 placeholder-gray-400 ${
+                    className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 placeholder-slate-400 ${
                       errors.email 
-                        ? 'border-red-400 bg-red-50 focus:border-red-500' 
+                        ? 'border-red-300 bg-red-50 focus:border-red-400' 
                         : formData.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
-                          ? 'border-emerald-400 bg-emerald-50 focus:border-emerald-500' 
-                          : 'border-gray-200 bg-gray-50 hover:border-gray-300 focus:border-blue-500 hover:bg-white focus:bg-white'
+                          ? 'border-green-300 bg-green-50 focus:border-green-400' 
+                          : 'border-slate-300 bg-white hover:border-slate-400 focus:border-slate-500'
                     }`}
                   />
                 </div>
                 {errors.email && (
-                  <div className="flex items-center gap-2 mt-3 text-red-600 text-sm">
-                    <AlertCircle size={16} className="flex-shrink-0" />
+                  <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                    <AlertCircle size={14} className="flex-shrink-0" />
                     {errors.email}
                   </div>
                 )}
+              </div>
+
+              {/* Password Field */}
+              <div className="relative">
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+                <div className="relative group">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-slate-600 transition-colors" size={18} />
+                  <input 
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    placeholder='Enter password'
+                    className={`w-full pl-10 pr-12 py-3 border-2 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 placeholder-slate-400 ${
+                      errors.password 
+                        ? 'border-red-300 bg-red-50 focus:border-red-400' 
+                        : formData.password 
+                          ? 'border-green-300 bg-green-50 focus:border-green-400' 
+                          : 'border-slate-300 bg-white hover:border-slate-400 focus:border-slate-500'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <div className="flex items-center gap-2 mt-2 text-red-600 text-sm">
+                    <AlertCircle size={14} className="flex-shrink-0" />
+                    {errors.password}
+                  </div>
+                )}
+              </div>
+
+              {/* Role Selection Field */}
+              <div className="relative">
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Role</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* User Role Option */}
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, role: 'user' }))}
+                    className={`cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 ${
+                      formData.role === 'user'
+                        ? 'border-blue-400 bg-blue-50 shadow-sm'
+                        : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-col items-center text-center">
+                      <UserCheck 
+                        className={`mb-2 ${
+                          formData.role === 'user' ? 'text-blue-600' : 'text-slate-500'
+                        }`} 
+                        size={20} 
+                      />
+                      <span 
+                        className={`text-sm font-medium ${
+                          formData.role === 'user' ? 'text-blue-700' : 'text-slate-700'
+                        }`}
+                      >
+                        User
+                      </span>
+                      <span 
+                        className={`text-xs ${
+                          formData.role === 'user' ? 'text-blue-600' : 'text-slate-500'
+                        }`}
+                      >
+                        Standard access
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Admin Role Option */}
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, role: 'admin' }))}
+                    className={`cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 ${
+                      formData.role === 'admin'
+                        ? 'border-purple-400 bg-purple-50 shadow-sm'
+                        : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-col items-center text-center">
+                      <Shield 
+                        className={`mb-2 ${
+                          formData.role === 'admin' ? 'text-purple-600' : 'text-slate-500'
+                        }`} 
+                        size={20} 
+                      />
+                      <span 
+                        className={`text-sm font-medium ${
+                          formData.role === 'admin' ? 'text-purple-700' : 'text-slate-700'
+                        }`}
+                      >
+                        Admin
+                      </span>
+                      <span 
+                        className={`text-xs ${
+                          formData.role === 'admin' ? 'text-purple-600' : 'text-slate-500'
+                        }`}
+                      >
+                        Full access
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Submit Button */}
@@ -202,16 +296,16 @@ const UserRegister = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white py-4 px-8 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 active:translate-y-0 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-3"
+                className="w-full bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white py-3 px-6 rounded-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                     Creating User...
                   </>
                 ) : (
                   <>
-                    <UserPlus size={22} />
+                    <UserPlus size={18} />
                     Add User
                   </>
                 )}
@@ -221,59 +315,68 @@ const UserRegister = () => {
         </div>
 
         {/* All Users Section */}
-        <div className="all_Users w-1/2 flex items-center justify-center p-8">
-            <div className="bg-white rounded-3xl shadow-2xl h-full w-full border border-gray-100/50 backdrop-blur-sm overflow-hidden flex flex-col ">
-              
-              {/* Header */}
-              <div className="bg-gradient-to-br from-slate-600 via-slate-700 to-gray-800 px-8 py-10 text-center">
-                <div className="bg-white/20 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-                  <User className="text-white" size={32} />
-                </div>
-                <h3 className="text-3xl font-bold text-white mb-3">All Users</h3>
-                <p className="text-slate-200 text-lg">Registered user accounts</p>
+        <div className="w-full lg:w-1/2  flex items-center justify-center p-4 lg:p-8">
+          <div className="rounded-2xl shadow-xl w-full bg-white border border-gray-200 flex flex-col" style={{height: '774px'}}>
+            
+            {/* Header */}
+            <div className="bg-gradient-to-r from-slate-600 to-slate-700 px-6 py-8 text-center flex-shrink-0 rounded-t-2xl">
+              <div className="bg-white/20 w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <User className="text-white" size={24} />
               </div>
+              <h3 className="text-2xl font-bold text-white mb-2">All Users</h3>
+              <p className="text-slate-200">Registered user accounts</p>
+            </div>
 
-              {/* Scrollable user list */}
-              <div className="p-8 bg-gray-50/50 flex-1">
-                <div className="h-96 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
-                  {userData.map((data) => (
+            {/* Scrollable user list */}
+            <div className="p-6 flex-1 overflow-hidden">
+              <div className="h-full overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+                {userData.length > 0 ? (
+                  userData.map((data, index) => (
                     <div
-                      key={data.id}
-                      className="bg-white rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 group hover:scale-[1.02]"
+                      key={data.id || index}
+                      className="bg-slate-50 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 border border-slate-200 group hover:bg-slate-100"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                          <User className="text-white" size={20} />
+                        <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-slate-600 rounded-lg flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow flex-shrink-0">
+                          <User className="text-white" size={16} />
                         </div>
-                        <div className="flex-1">
-                          <p className="font-bold text-gray-800 text-lg mb-1">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-slate-800 text-base mb-1 truncate">
                             {data.username || "Unknown User"}
                           </p>
                           {data.email && (
-                            <p className="text-sm text-gray-500 mb-1">{data.email}</p>
+                            <p className="text-sm text-slate-600 truncate">{data.email}</p>
                           )}
                         </div>
                         <div className="flex-shrink-0">
                           <span
-                            className={`px-3 py-1 rounded-full text-sm font-medium ${
+                            className={`px-3 py-1 rounded-full text-xs font-medium ${
                               data.role === "admin"
                                 ? "bg-purple-100 text-purple-700 border border-purple-200"
                                 : "bg-blue-100 text-blue-700 border border-blue-200"
                             }`}
                           >
-                            {data.role}
+                            {data.role || 'user'}
                           </span>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  ))
+                ) : (
+                  <div className="flex items-center justify-center h-32">
+                    <p className="text-slate-500">No users found</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
+        </div>
 
       </div>
-      
+
+      <div className="right">
+        
+      </div>
       <ToastContainer />
       
       <style jsx>{`
