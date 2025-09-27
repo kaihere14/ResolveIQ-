@@ -329,7 +329,7 @@ const UserRegister = () => {
 
             {/* Scrollable user list */}
             <div className="p-6 flex-1 overflow-hidden">
-              <div className="h-full overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+              <div className="h-full overflow-y-auto space-y-4 pr-2 custom-scrollbar" data-lenis-prevent>
                 {userData.length > 0 ? (
                   userData.map((data, index) => (
                     <div

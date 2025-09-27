@@ -6,9 +6,6 @@ import Navbar from './Navbar'
 import { TbDoorExit } from "react-icons/tb";
 
 
-
-
-
 const Admin = () => {
  
 
@@ -16,7 +13,6 @@ const Admin = () => {
   const location = useLocation();
   const [isAdmin, setAdmin] = useState(null) // null = unknown, true/false after check
   const[isLogout,setIsLogut]= useState(false)
-
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -32,8 +28,20 @@ const Admin = () => {
         localStorage.setItem('role','admin')
         setAdmin(true)
       } catch (error) {
-        localStorage.setItem("role","")
-        setAdmin(false)
+        try {
+          const refreshToken2 = localStorage.getItem("refreshToken")
+          const data = {
+            refreshToken2
+          }
+          const response = await axios.post("http://localhost:3000/api/users/refresh",data)
+         
+          localStorage.setItem('accessToken',response.data.data.accessToken)
+          checkAdmin()
+        } catch (error) {
+       
+          localStorage.setItem("role","")
+          setAdmin(false)
+        }
       }
     }
 

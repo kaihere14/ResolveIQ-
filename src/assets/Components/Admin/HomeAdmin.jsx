@@ -6,6 +6,7 @@ import { Clock, Play, CheckCircle } from 'lucide-react';
 import SpotlightCard from '../../../../blocks/card.jsx';
 import BlurText from '../../../../blocks/blur.jsx';
 import axios from "axios"
+import { useRef } from 'react'
 
 const HomeAdmin = () => {
     const[isLogout,setIsLogut]= useState(false)
@@ -18,6 +19,7 @@ const HomeAdmin = () => {
     const [complain3,setComplain3]= useState("Loading...")
 
     const [focusComplain,setFocusComplain]= useState("Loading...")
+    const complainDetailsRef = useRef(null)
     
    
 
@@ -88,6 +90,12 @@ const HomeAdmin = () => {
     useEffect(()=>{
       fetchCountComplain()
     },[])
+
+    useEffect(() => {
+      if (complainDetailsRef.current) {
+        complainDetailsRef.current.scrollTop = 0;
+      }
+    }, [focusComplain]);
 
 
     useEffect(() => {
@@ -365,7 +373,7 @@ const HomeAdmin = () => {
         </div>
 
         {/* Content with improved spacing and visual hierarchy */}
-        <div className="space-y-6 flex-1 overflow-y-auto">
+        <div ref={complainDetailsRef} className="space-y-6 flex-1 overflow-y-auto" data-lenis-prevent>
           {/* Title Section */}
           <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm hover:shadow-md transition-all duration-200">
             <div className="flex items-center gap-2 mb-2">
