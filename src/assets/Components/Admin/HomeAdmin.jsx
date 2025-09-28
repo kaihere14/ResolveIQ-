@@ -1,5 +1,5 @@
 import React ,{use, useEffect, useState} from 'react'
-import { data, Navigate } from 'react-router-dom'
+import {  Navigate,useNavigate } from 'react-router-dom'
 import { TbDoorExit } from 'react-icons/tb'
 import { FaCircle } from "react-icons/fa";
 import { Clock, Play, CheckCircle } from 'lucide-react';
@@ -7,6 +7,8 @@ import SpotlightCard from '../../../../blocks/card.jsx';
 import BlurText from '../../../../blocks/blur.jsx';
 import axios from "axios"
 import { useRef } from 'react'
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const HomeAdmin = () => {
     const[isLogout,setIsLogut]= useState(false)
@@ -17,6 +19,8 @@ const HomeAdmin = () => {
     const [complain1, setComplain1] = useState("Loading...");
     const [complain2,setComplain2]= useState("Loading...")
     const [complain3,setComplain3]= useState("Loading...")
+    const navigate = useNavigate()
+
 
     const [focusComplain,setFocusComplain]= useState("Loading...")
     const complainDetailsRef = useRef(null)
@@ -35,7 +39,7 @@ const HomeAdmin = () => {
        setCountComplain(response.data.data.reverse())
        
       } catch (error) {
-        console.log(error)
+        toast.error(error.response.data.message)
       }
     }
 
@@ -52,17 +56,16 @@ const HomeAdmin = () => {
             Authorization: `Bearer ${accessToken}`,
           }
         })
-        console.log(response)
+        toast.success(response.data.message)
         fetchCountComplain()
         fetchOne(id)
       } catch (error) {
-        console.log(error)
+        toast.error(error.response.data.message)
       }
     }
 
     const fetchOne = async(id)=>{
       const accessToken = localStorage.getItem("accessToken")
-      console.log("rn")
       const data = {
         id
       }
@@ -72,7 +75,6 @@ const HomeAdmin = () => {
             Authorization: `Bearer ${accessToken}`,
           }
         })
-        console.log(response.data.data[0])
         setFocusComplain({
           title:response.data.data[0].title,
           complainId : response.data.data[0]._id,
@@ -84,7 +86,7 @@ const HomeAdmin = () => {
 
         })
       } catch (error) {
-        console.log(error)
+        toast.error(error.response.data.message)
       }
     }
     useEffect(()=>{
@@ -99,7 +101,6 @@ const HomeAdmin = () => {
 
 
     useEffect(() => {
-      console.log(countComplain)
       if (countComplain.length > 0) {
         const pendingCount = countComplain.filter(c => c.activeStatus === "pending").length;
         const ongoingCount = countComplain.filter(c => c.activeStatus === "ongoing").length;
@@ -133,6 +134,11 @@ const HomeAdmin = () => {
       }
     }, [countComplain]);
 
+    const offerMove = ()=>{
+      
+       navigate("/admin/offer")
+    }
+
     const handleLogout = ()=>{
         localStorage.setItem('role','')
         localStorage.setItem('accessToken','')
@@ -143,6 +149,7 @@ const HomeAdmin = () => {
       }
 
   return (
+    <>
     <div className='w-full mt-10 bg-[#f4f6f8]'>
         <div className=' first w-full flex flex-col lg:flex-row gap-6 '>
             <div className='left px-3 lg:px-0 flex flex-col sm:flex-row gap-6 w-full lg:w-1/2 '>
@@ -194,7 +201,7 @@ const HomeAdmin = () => {
                         </div>
                         
                         <div>
-                          <button className='bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm hover:shadow-md text-sm'>
+                          <button onClick={offerMove} className='bg-slate-600 cursor-pointer hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm hover:shadow-md text-sm'>
                             Customize and Send
                           </button>
                         </div>
@@ -490,6 +497,8 @@ const HomeAdmin = () => {
 
         <div className="h-10"></div>
     </div>
+    <ToastContainer />
+    </>
   )
 }
 

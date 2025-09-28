@@ -58,7 +58,10 @@ const role = localStorage.getItem("role")
     return <Navigate to="/admin/home" replace />;
   }else if (role =="user"){
     return <Navigate to="/user" replace />
-  }else{
+  }else if (role =="technician"){
+    return <Navigate to="/technician" replace />
+  }
+  else{
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center p-4">
       {/* Main Container */}

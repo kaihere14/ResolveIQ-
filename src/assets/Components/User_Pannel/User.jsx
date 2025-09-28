@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import Navbar from './Admin/Navbar'
+import Navbar from '../Admin/Navbar'
 import { TbDoorExit } from 'react-icons/tb'
 
 const User = () => {

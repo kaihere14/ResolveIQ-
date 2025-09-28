@@ -4,6 +4,8 @@ import axios from 'axios'
 import { Navigate } from 'react-router-dom'
 import Navbar from './Navbar'
 import { TbDoorExit } from "react-icons/tb";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 
 const Admin = () => {
@@ -17,7 +19,6 @@ const Admin = () => {
   useEffect(() => {
     const checkAdmin = async () => {
       
-      console.log('runned')
       const accessToken = localStorage.getItem("accessToken")
       try {
         await axios.get("http://localhost:3000/api/users/admin", {
@@ -39,6 +40,7 @@ const Admin = () => {
           checkAdmin()
         } catch (error) {
        
+          toast.error(error.response.data.message)
           localStorage.setItem("role","")
           setAdmin(false)
         }
@@ -70,6 +72,7 @@ const Admin = () => {
         <Outlet/>
       </div>
     </div>
+    <ToastContainer />
   </>
   )
 }

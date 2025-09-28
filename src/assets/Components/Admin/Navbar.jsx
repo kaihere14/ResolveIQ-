@@ -57,7 +57,7 @@ const Navbar = () => {
                     </NavLink>
 
                     <NavLink
-                        to="/offer"
+                        to="/admin/offer"
                         className={({ isActive }) =>
                             `px-4 py-2 font-medium transition-all duration-200 rounded-lg
                              ${isActive 
@@ -122,7 +122,7 @@ const Navbar = () => {
                         </NavLink>
 
                         <NavLink
-                            to="/offer"
+                            to="/admin/offer"
                             onClick={() => setIsMobileMenuOpen(false)}
                             className={({ isActive }) =>
                                 `px-4 py-3 font-medium transition-all duration-200 rounded-lg text-center

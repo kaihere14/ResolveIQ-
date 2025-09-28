@@ -6,10 +6,11 @@ import App from './App.jsx'
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Login from './assets/Components/Login.jsx';
 import Admin from './assets/Components/Admin/Admin.jsx';
-import User from './assets/Components/User.jsx';
+import User from './assets/Components/User_Pannel/User.jsx';
 import UserRegister from './assets/Components/Admin/UserRegister.jsx';
 import HomeAdmin from './assets/Components/Admin/HomeAdmin.jsx';
-import Offer from './assets/Components/Offer.jsx';
+import OfferAdmin from './assets/Components/Admin/offerAdmin.jsx';
+import TechPannel from './assets/Components/TechnicianPannel/TechPannel.jsx';
 
 const router = createBrowserRouter([
   {
@@ -34,13 +35,16 @@ const router = createBrowserRouter([
       },
       {
         path: "offer",  // -> /admin/offer
-        element: <Offer />,
+        element: <OfferAdmin />,
       },
     ],
   },
   {
     path: "/user",
     element: <User/>,
+  },{
+    path: "/technician",
+    element: <TechPannel/>,
   },
 
 ]);

@@ -47,7 +47,6 @@ const UserRegister = () => {
   },[])
 
   useEffect(()=>{
-    console.log(userData)
   },[userData])
 
   const validateForm = () => {
@@ -93,7 +92,6 @@ const UserRegister = () => {
       }
       
       const result = await response.json();
-      console.log(result);
       setIsSubmitting(false);
       
       // Show success message (you can replace with your toast)
