@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { UserPlus, Eye, EyeOff, Mail, User, Lock, AlertCircle, Shield, UserCheck } from 'lucide-react';
+import { UserPlus, Eye, EyeOff, Mail, User, Lock, AlertCircle, Shield, UserCheck, Settings } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -17,6 +17,7 @@ const UserRegister = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userData,setUserData] = useState([])
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -31,14 +32,16 @@ const UserRegister = () => {
   const fetchUsers = async ()=>{
     const accessToken = localStorage.getItem("accessToken")
     try {
-      const response = await axios.get("http://localhost:3000/api/users/fetchUser",{
+      const response = await axios.get("https://resolvebackend.vercel.app/api/users/fetchUser",{
         headers:{
           Authorization: `Bearer ${accessToken}`,
         }
       })
       setUserData(response.data.data.slice().reverse());
+      setIsLoadingUsers(false);
     } catch (error) {
       setUserData([{username:`failed to fetch data : ${error}` }])
+      setIsLoadingUsers(false);
     }
   }
 
@@ -78,7 +81,7 @@ const UserRegister = () => {
     if (!validateForm()) return;
     setIsSubmitting(true);
     try {
-      const response = await fetch("http://localhost:3000/api/users/register", {
+      const response = await fetch("https://resolvebackend.vercel.app/api/users/register", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -220,11 +223,11 @@ const UserRegister = () => {
               {/* Role Selection Field */}
               <div className="relative">
                 <label className="block text-sm font-semibold text-slate-700 mb-2">Role</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   {/* User Role Option */}
                   <div 
                     onClick={() => setFormData(prev => ({ ...prev, role: 'user' }))}
-                    className={`cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 ${
+                    className={`cursor-pointer border-2 rounded-lg p-3 transition-all duration-200 ${
                       formData.role === 'user'
                         ? 'border-blue-400 bg-blue-50 shadow-sm'
                         : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
@@ -235,7 +238,7 @@ const UserRegister = () => {
                         className={`mb-2 ${
                           formData.role === 'user' ? 'text-blue-600' : 'text-slate-500'
                         }`} 
-                        size={20} 
+                        size={18} 
                       />
                       <span 
                         className={`text-sm font-medium ${
@@ -249,7 +252,40 @@ const UserRegister = () => {
                           formData.role === 'user' ? 'text-blue-600' : 'text-slate-500'
                         }`}
                       >
-                        Standard access
+                        Standard
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Technician Role Option */}
+                  <div 
+                    onClick={() => setFormData(prev => ({ ...prev, role: 'technician' }))}
+                    className={`cursor-pointer border-2 rounded-lg p-3 transition-all duration-200 ${
+                      formData.role === 'technician'
+                        ? 'border-green-400 bg-green-50 shadow-sm'
+                        : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-col items-center text-center">
+                      <Settings 
+                        className={`mb-2 ${
+                          formData.role === 'technician' ? 'text-green-600' : 'text-slate-500'
+                        }`} 
+                        size={18} 
+                      />
+                      <span 
+                        className={`text-sm font-medium ${
+                          formData.role === 'technician' ? 'text-green-700' : 'text-slate-700'
+                        }`}
+                      >
+                        Technician
+                      </span>
+                      <span 
+                        className={`text-xs ${
+                          formData.role === 'technician' ? 'text-green-600' : 'text-slate-500'
+                        }`}
+                      >
+                        Technical
                       </span>
                     </div>
                   </div>
@@ -257,7 +293,7 @@ const UserRegister = () => {
                   {/* Admin Role Option */}
                   <div 
                     onClick={() => setFormData(prev => ({ ...prev, role: 'admin' }))}
-                    className={`cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 ${
+                    className={`cursor-pointer border-2 rounded-lg p-3 transition-all duration-200 ${
                       formData.role === 'admin'
                         ? 'border-purple-400 bg-purple-50 shadow-sm'
                         : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50'
@@ -268,7 +304,7 @@ const UserRegister = () => {
                         className={`mb-2 ${
                           formData.role === 'admin' ? 'text-purple-600' : 'text-slate-500'
                         }`} 
-                        size={20} 
+                        size={18} 
                       />
                       <span 
                         className={`text-sm font-medium ${
@@ -328,7 +364,12 @@ const UserRegister = () => {
             {/* Scrollable user list */}
             <div className="p-6 flex-1 overflow-hidden">
               <div className="h-full overflow-y-auto space-y-4 pr-2 custom-scrollbar" data-lenis-prevent>
-                {userData.length > 0 ? (
+                {isLoadingUsers ? (
+                  <div className="flex flex-col items-center justify-center h-full">
+                    <div className="w-8 h-8 border-4 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
+                    <span className="mt-2 text-slate-500">Loading users...</span>
+                  </div>
+                ) : userData.length > 0 ? (
                   userData.map((data, index) => (
                     <div
                       key={data.id || index}
@@ -351,6 +392,8 @@ const UserRegister = () => {
                             className={`px-3 py-1 rounded-full text-xs font-medium ${
                               data.role === "admin"
                                 ? "bg-purple-100 text-purple-700 border border-purple-200"
+                                : data.role === "technician"
+                                ? "bg-green-100 text-green-700 border border-green-200"
                                 : "bg-blue-100 text-blue-700 border border-blue-200"
                             }`}
                           >
@@ -361,7 +404,7 @@ const UserRegister = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="flex items-center justify-center h-32">
+                  <div className="flex items-center justify-center h-full">
                     <p className="text-slate-500">No users found</p>
                   </div>
                 )}

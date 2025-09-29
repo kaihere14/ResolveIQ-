@@ -19,27 +19,54 @@ const HomeAdmin = () => {
     const [complain1, setComplain1] = useState("Loading...");
     const [complain2,setComplain2]= useState("Loading...")
     const [complain3,setComplain3]= useState("Loading...")
+      const [userData,setUserData] = useState([])
+      const [technicians, setTechnicians] = useState([]);
+      const [selectedTechnician, setSelectedTechnician] = useState('');
+      console.log(userData)
     const navigate = useNavigate()
 
+    const [isLoadingComplaints, setIsLoadingComplaints] = useState(true);
+    const [isLoadingFocusedComplain, setIsLoadingFocusedComplain] = useState(false);
 
-    const [focusComplain,setFocusComplain]= useState("Loading...")
+    const [focusComplain,setFocusComplain]= useState(null)
     const complainDetailsRef = useRef(null)
     
+
+    const fetchUsers = async ()=>{
+      const accessToken = localStorage.getItem("accessToken")
+      try {
+        const response = await axios.get("https://resolvebackend.vercel.app/api/users/fetchUser",{
+          headers:{
+            Authorization: `Bearer ${accessToken}`,
+          }
+        })
+        setUserData(response.data.data.slice().reverse());
+        const filteredTechnicians = response.data.data.filter(user => user.role === 'technician');
+        setTechnicians(filteredTechnicians);
+      } catch (error) {
+        setUserData([{username:`failed to fetch data : ${error}` }])
+        setTechnicians([]);
+      }
+    }
+  
    
 
 
     const fetchCountComplain = async()=>{
-      const accessToken = localStorage.getItem("accessToken")
+      
       try {
-        const response = await axios.get("http://localhost:3000/api/complain/fetch",{
+        setIsLoadingComplaints(true);
+        const accessToken = localStorage.getItem("accessToken")
+        const response = await axios.get("https://resolvebackend.vercel.app/api/complain/fetch",{
           headers:{
             Authorization: `Bearer ${accessToken}`,
           }
         })
        setCountComplain(response.data.data.reverse())
-       
+       setIsLoadingComplaints(false);
       } catch (error) {
         toast.error(error.response.data.message)
+        setIsLoadingComplaints(false);
       }
     }
 
@@ -51,16 +78,16 @@ const HomeAdmin = () => {
         id
       }
       try {
-        const response = await axios.post("http://localhost:3000/api/complain/changeStatus",data,{
+        const response = await axios.post("https://resolvebackend.vercel.app/api/complain/changeStatus",data,{
           headers:{
             Authorization: `Bearer ${accessToken}`,
           }
         })
-        toast.success(response.data.message)
+        // toast.success(response.data.message)
         fetchCountComplain()
         fetchOne(id)
       } catch (error) {
-        toast.error(error.response.data.message)
+        // toast.error(error.response.data.message)
       }
     }
 
@@ -70,7 +97,8 @@ const HomeAdmin = () => {
         id
       }
       try {
-        const response =await axios.post("http://localhost:3000/api/complain/getOne",data,{
+        setIsLoadingFocusedComplain(true);
+        const response =await axios.post("https://resolvebackend.vercel.app/api/complain/getOne",data,{
           headers:{
             Authorization: `Bearer ${accessToken}`,
           }
@@ -82,20 +110,60 @@ const HomeAdmin = () => {
           activeStatus : response.data.data[0].activeStatus,
           username : response.data.data[0].userDetails.username,
           email : response.data.data[0].userDetails.email,
-          userRole : response.data.data[0].userDetails.role
+          userRole : response.data.data[0].userDetails.role,
+          technician : response.data.data[0].technician
 
         })
+        setIsLoadingFocusedComplain(false);
       } catch (error) {
         toast.error(error.response.data.message)
+        setIsLoadingFocusedComplain(false);
       }
     }
+
+    const assignTechnician = async (technicianId, complainId) => {
+      
+      const accessToken = localStorage.getItem("accessToken");
+      if (!accessToken) {
+        toast.error("Authentication token not found.");
+        return;
+      }
+      const data = {
+        technicianId,
+        complainId
+      }
+      try {
+        const response = await axios.post("https://resolvebackend.vercel.app/api/complain/addtech",data,{
+          headers:{
+            Authorization: `Bearer ${accessToken}`,
+          }
+         
+        })
+        console.log(response)
+        toast.success(response.data.message);
+        // After successful assignment, refetch the complaint details to update the UI
+        fetchOne(complainId);
+        // Call changeStatus to set status to 'ongoing'
+        changeStatus("ongoing", complainId);
+      } catch (error) {
+        console.error("Error assigning technician:", error);
+        toast.error(error.response.data.message || "Failed to assign technician.");
+      }
+    };
+
     useEffect(()=>{
       fetchCountComplain()
     },[])
 
     useEffect(() => {
+      fetchUsers()
       if (complainDetailsRef.current) {
         complainDetailsRef.current.scrollTop = 0;
+      }
+      if (focusComplain && focusComplain.technician) {
+        setSelectedTechnician(focusComplain.technician);
+      } else if (focusComplain === null) {
+        setSelectedTechnician(''); // Clear selected technician if no complaint is focused
       }
     }, [focusComplain]);
 
@@ -303,58 +371,80 @@ const HomeAdmin = () => {
                 </div>
 
                 <div className="content h-[65vh] overflow-y-auto">
-                  <div className="p-4">
-                    {countComplain.map((data, index) => (
-                      <div
-                      onClick={()=>fetchOne(data._id)}
-                        key={data._id}
-                        className="group bg-white hover:bg-slate-50 border border-slate-100 hover:border-slate-200 rounded-xl p-6 mb-4 last:mb-0 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/50 cursor-pointer transform hover:-translate-y-0.5"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          {/* Main Content */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between mb-2">
-                              <h3 className="font-semibold text-slate-900 text-lg leading-tight group-hover:text-slate-800 transition-colors">
-                                {data.title || "Unknown User"}
-                              </h3>
-                            </div>
-                            
-                            <div className="flex items-center gap-2 text-sm text-slate-500">
-                              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                              </svg>
-                              <span className="truncate font-medium">{data.userDetails.email}</span>
-                            </div>
-                          </div>
-
-                          {/* Status Badge */}
-                          <div className="flex-shrink-0">
-                            <span className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
-                              data.activeStatus === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm shadow-amber-100' :
-                              data.activeStatus === 'ongoing' ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm shadow-blue-100' :
-                              data.activeStatus === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm shadow-emerald-100' :
-                              'bg-slate-50 text-slate-700 border-slate-200 shadow-sm shadow-slate-100'
-                            }`}>
-                              <span className={`w-2 h-2 rounded-full mr-2 ${
-                                data.activeStatus === 'pending' ? 'bg-amber-400' :
-                                data.activeStatus === 'ongoing' ? 'bg-blue-400' :
-                                data.activeStatus === 'completed' ? 'bg-emerald-400' :
-                                'bg-slate-400'
-                              }`}></span>
-                              {data.activeStatus}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Subtle bottom accent line that appears on hover */}
-                        <div className={`mt-4 h-0.5 w-0 group-hover:w-full rounded-full transition-all duration-500 ${
-                          data.activeStatus === 'pending' ? 'bg-gradient-to-r from-amber-400 to-amber-500' :
-                          data.activeStatus === 'ongoing' ? 'bg-gradient-to-r from-blue-400 to-blue-500' :
-                          data.activeStatus === 'completed' ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' :
-                          'bg-gradient-to-r from-slate-400 to-slate-500'
-                        }`}></div>
+                  <div className="p-4 h-full">
+                    {isLoadingComplaints ? (
+                      <div className="flex flex-col items-center justify-center h-full text-center">
+                        <div className="w-8 h-8 border-4 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
+                        <span className="mt-2 text-slate-500">Loading complaints...</span>
                       </div>
-                    ))}
+                    ) : countComplain.length > 0 ? (
+                      countComplain.map((data, index) => (
+                        <div
+                        onClick={()=>fetchOne(data._id)}
+                          key={data._id}
+                          className="group bg-white hover:bg-slate-50 border border-slate-100 hover:border-slate-200 rounded-xl p-6 mb-4 last:mb-0 transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/50 cursor-pointer transform hover:-translate-y-0.5"
+                        >
+                          <div className="flex items-center justify-between gap-4">
+                            {/* Main Content */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between mb-2">
+                                <h3 className="font-semibold text-slate-900 text-lg leading-tight group-hover:text-slate-800 transition-colors">
+                                  {data.title || "Unknown User"}
+                                </h3>
+                              </div>
+                              
+                              <div className="flex items-center gap-2 text-sm text-slate-500 mb-1">
+                                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                </svg>
+                                <span className="truncate font-medium">{data.userDetails.email}</span>
+                              </div>
+                              {data.technician && (
+                                <div className="flex items-center gap-2 text-sm text-slate-700 mt-2">
+                                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                    <svg className="w-3 h-3 flex-shrink-0 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    Assigned to: {data.technician}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Status Badge */}
+                            <div className="flex-shrink-0">
+                              <span className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
+                                data.activeStatus === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm shadow-amber-100' :
+                                data.activeStatus === 'ongoing' ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm shadow-blue-100' :
+                                data.activeStatus === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm shadow-emerald-100' :
+                                'bg-slate-50 text-slate-700 border-slate-200 shadow-sm shadow-slate-100'
+                              }`}>
+                                <span className={`w-2 h-2 rounded-full mr-2 ${
+                                  data.activeStatus === 'pending' ? 'bg-amber-400' :
+                                  data.activeStatus === 'ongoing' ? 'bg-blue-400' :
+                                  data.activeStatus === 'completed' ? 'bg-emerald-400' :
+                                  'bg-slate-400'
+                                }`}></span>
+                                {data.activeStatus}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Subtle bottom accent line that appears on hover */}
+                          <div className={`mt-4 h-0.5 w-0 group-hover:w-full rounded-full transition-all duration-500 ${
+                            data.activeStatus === 'pending' ? 'bg-gradient-to-r from-amber-400 to-amber-500' :
+                            data.activeStatus === 'ongoing' ? 'bg-gradient-to-r from-blue-400 to-blue-500' :
+                            data.activeStatus === 'completed' ? 'bg-emerald-400 to-emerald-500' :
+                            'bg-slate-400 to-slate-500'
+                          }`}></div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <p className="text-slate-500">No complaints found</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -366,7 +456,12 @@ const HomeAdmin = () => {
   <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-100/30 to-transparent rounded-bl-full pointer-events-none"></div>
   
   <div className="relative z-10 p-8 h-full">
-    {focusComplain && focusComplain !== "Loading..." ? (
+    {isLoadingFocusedComplain ? (
+      <div className="flex flex-col items-center justify-center h-full">
+        <div className="w-8 h-8 border-4 border-slate-300 border-t-slate-600 rounded-full animate-spin"></div>
+        <span className="mt-2 text-slate-500">Loading complaint details...</span>
+      </div>
+    ) : focusComplain ? (
       <div className="h-full flex flex-col">
         {/* Header with gradient accent */}
         <div className="mb-6">
@@ -399,29 +494,12 @@ const HomeAdmin = () => {
             <p className="text-slate-700 leading-relaxed text-sm">{focusComplain.description}</p>
           </div>
 
-          {/* Status Section with Dropdown */}
+          {/* Status Section */}
           <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm hover:shadow-md transition-all duration-200">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</p>
-              </div>
-              <div className="relative">
-                <select 
-                  value={focusComplain.activeStatus}
-                  onChange={(e) => changeStatus(e.target.value,focusComplain.complainId)}
-                  className="appearance-none bg-gradient-to-r from-white to-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 pr-8 text-sm font-medium text-slate-700 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-all duration-200 cursor-pointer shadow-sm backdrop-blur-sm"
-                >
-                  <option value="pending">🟡 Pending</option>
-                  <option value="ongoing">🔵 Ongoing</option>
-                  <option value="completed">🟢 Completed</option>
-                </select>
-                {/* Custom dropdown arrow */}
-                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                  <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </div>
               </div>
             </div>
             <span className={`inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold border-2 transition-all duration-200 hover:scale-105 ${
@@ -438,6 +516,45 @@ const HomeAdmin = () => {
               }`}></span>
               {focusComplain.activeStatus}
             </span>
+          </div>
+
+          {/* Technician Section */}
+          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm hover:shadow-md transition-all duration-200">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Assigned Technician</p>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-orange-100 to-red-100 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                  <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <p className="font-semibold text-slate-800">{focusComplain.technician || "Not assigned"}</p>
+              </div>
+              <div className="relative">
+                <select
+                  value={selectedTechnician}
+                  onChange={(e) => {
+                    setSelectedTechnician(e.target.value);
+                    assignTechnician(e.target.value, focusComplain.complainId);
+                  }}
+                  className="appearance-none bg-gradient-to-r from-white to-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 pr-8 text-sm font-medium text-slate-700 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-all duration-200 cursor-pointer shadow-sm backdrop-blur-sm"
+                >
+                  <option value="">Assign Technician</option>
+                  {technicians.map(tech => (
+                    <option key={tech._id} value={tech._id}>{tech.username}</option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                  <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Submitted By Section */}
@@ -493,6 +610,7 @@ const HomeAdmin = () => {
     )}
                 </div>
               </div>
+
         </div>
 
         <div className="h-10"></div>
