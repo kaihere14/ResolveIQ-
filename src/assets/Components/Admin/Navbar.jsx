@@ -26,9 +26,15 @@ const Navbar = () => {
     return (
         <>
             {/* Desktop Navbar */}
-            <div className='hidden  md:flex min-w-90 z-[999] sticky top-2 bg-[#5f5f5f]/10 backdrop-blur-[10px] rounded-4xl py-3 px-6 justify-between items-center shadow-sm'>
-                <div className="logo bg-white/20 backdrop-blur-[12px] p-3 rounded-2xl hover:bg-white/30 transition-colors duration-200">
-                    <BsHddNetworkFill className='text-2xl text-[#1F3A93] hover:text-[#3498DB] transition-colors duration-200' />
+            <div className='hidden  md:flex min-w-90 z-[999] sticky top-2 bg-[#5f5f5f]/10 backdrop-blur-[10px] rounded-2xl py-3 px-6 justify-between items-center shadow-sm'>
+                <div className="logo flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
+                        <BsHddNetworkFill className='text-lg' />
+                    </div>
+                    <div className="leading-tight">
+                        <p className="text-sm font-semibold text-gray-900">ResolveIQ</p>
+                        <p className="text-xs text-gray-500">Admin Panel</p>
+                    </div>
                 </div>
                 
                 <div className="center flex gap-6">
@@ -80,8 +86,14 @@ const Navbar = () => {
             {/* Mobile Navbar */}
             <div className='md:hidden z-[999] sticky top-2 bg-[#5f5f5f]/10 backdrop-blur-[10px] rounded-2xl mx-4 py-3 px-4 shadow-sm'>
                 <div className="flex justify-between items-center">
-                    <div className="logo bg-white/20 backdrop-blur-[12px] p-2.5 rounded-xl hover:bg-white/30 transition-colors duration-200">
-                        <BsHddNetworkFill className='text-xl text-[#1F3A93] hover:text-[#3498DB] transition-colors duration-200' />
+                    <div className="logo flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center">
+                            <BsHddNetworkFill className='text-base' />
+                        </div>
+                        <div className="leading-tight">
+                            <span className="text-sm font-semibold text-gray-900">ResolveIQ</span>
+                            <p className="text-[10px] text-gray-500">Admin Panel</p>
+                        </div>
                     </div>
                     
                     <button

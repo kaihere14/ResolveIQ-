@@ -82,11 +82,11 @@ const TechPannel = () => {
     );
   }else{
     return(
-      <div className='w-full bg-zinc-100'>
-      <div className='w-full h-30'>
+      <div className='w-full bg-[#f9fafb]'>
+          <div className='w-full h-25'>
           <Navbar2 />
           </div>
-      <Outlet/>
+          <Outlet/>
       </div>
     )
   }

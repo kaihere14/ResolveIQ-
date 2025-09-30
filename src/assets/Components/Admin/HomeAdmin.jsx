@@ -11,6 +11,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const HomeAdmin = () => {
+    const [profile,setProfile] = useState(null)
     const[isLogout,setIsLogut]= useState(false)
     const[pending,setPending] = useState(0)
     const[ongoing,setOngoing] = useState(0)
@@ -49,8 +50,24 @@ const HomeAdmin = () => {
       }
     }
   
-   
 
+    const adminProfile =async()=>{
+      const accessToken = localStorage.getItem("accessToken")
+      try {
+        const response = await axios.get("https://resolvebackend.vercel.app/api/users/adminProfile",{
+          headers:{
+            Authorization : `Bearer ${accessToken}`
+          }
+        })
+        setProfile(response.data.data)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+
+    useEffect(()=>{
+      console.log(profile)
+    },[[profile]])
 
     const fetchCountComplain = async()=>{
       
@@ -139,7 +156,6 @@ const HomeAdmin = () => {
           }
          
         })
-        console.log(response)
         toast.success(response.data.message);
         // After successful assignment, refetch the complaint details to update the UI
         fetchOne(complainId);
@@ -153,6 +169,7 @@ const HomeAdmin = () => {
 
     useEffect(()=>{
       fetchCountComplain()
+      adminProfile()
     },[])
 
     useEffect(() => {
@@ -258,41 +275,67 @@ const HomeAdmin = () => {
                       </div>
               </div>
 
-                <div className='right px-3 w-full lg:w-1/2 flex  lg:px-0 '>
-                  <div className='w-full rounded-2xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200 min-h-[140px]'>
-                    <div className='p-6'>
-                      {/* Header Section */}
-                      <div className='flex items-center justify-between mb-4'>
-                        <div className='space-y-1'>
-                          <h1 className='text-xl font-bold text-slate-800'>Create Offer</h1>
-                          <p className='text-slate-600 font-medium text-sm'>Email Campaign</p>
-                        </div>
-                        
-                        <div>
-                          <button onClick={offerMove} className='bg-slate-600 cursor-pointer hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 shadow-sm hover:shadow-md text-sm'>
-                            Customize and Send
-                          </button>
-                        </div>
-                      </div>
+              <div className='right px-3 w-full lg:w-1/2 flex lg:px-0'>
+                  <div className='w-full rounded-2xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-200 overflow-hidden relative'>
+                    <div className='p-4 sm:p-6 relative z-10'>
+                      {profile ? (
+                        <>
+                          {/* Top Row - Avatar, Name and Role */}
+                          <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4'>
+                            <div className='flex items-center gap-3 sm:gap-4'>
+                              <div className='w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-md flex-shrink-0'>
+                                <span className='text-white text-lg sm:text-xl font-bold'>
+                                  {profile.username?.charAt(0).toUpperCase() || 'A'}
+                                </span>
+                              </div>
+                              <div className='min-w-0 flex-1'>
+                                <h1 className='text-lg sm:text-xl font-bold text-slate-800 mb-1 truncate'>
+                                  {profile.username || 'Admin'}
+                                </h1>
+                                <p className='text-xs sm:text-sm text-slate-600 truncate'>
+                                  {profile.email || 'N/A'}
+                                </p>
+                              </div>
+                            </div>
 
-                      {/* Quick Stats */}
-                      <div className='flex items-center justify-between'>
-                        <div className='text-center'>
-                          <div className='text-lg font-bold text-slate-800'>68.4%</div>
-                          <div className='text-xs text-slate-600'>Open Rate</div>
+                            {/* Role Badge */}
+                            <span className='inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-100 text-blue-800 border border-blue-200 self-start sm:self-auto'>
+                              {profile.role || 'admin'}
+                            </span>
+                          </div>
+
+                          {/* Bottom Row - Date Details */}
+                          <div className='flex gap-4 sm:gap-8 pl-0 sm:pl-1'>
+                            <div className='flex-1'>
+                              <p className='text-xs text-slate-500 mb-1'>Joined</p>
+                              <p className='text-xs sm:text-sm font-semibold text-slate-800'>
+                                {profile.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                              </p>
+                            </div>
+                            <div className='flex-1'>
+                              <p className='text-xs text-slate-500 mb-1'>Last Active</p>
+                              <p className='text-xs sm:text-sm font-semibold text-slate-800'>
+                                {profile.updatedAt ? new Date(profile.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center py-8">
+                          <div className="text-center">
+                            <div className="w-10 h-10 mx-auto mb-2 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl flex items-center justify-center">
+                              <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                              </svg>
+                            </div>
+                            <p className="text-slate-500 text-sm">Loading profile...</p>
+                          </div>
                         </div>
-                        <div className='text-center'>
-                          <div className='text-lg font-bold text-slate-800'>12.8%</div>
-                          <div className='text-xs text-slate-600'>Click Rate</div>
-                        </div>
-                        <div className='text-center'>
-                          <div className='text-lg font-bold text-slate-800'>2.4k</div>
-                          <div className='text-xs text-slate-600'>Subscribers</div>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   </div>
-                </div>
+              </div>
+
         </div>
 
         <div className="second w-full mt-10   ">
