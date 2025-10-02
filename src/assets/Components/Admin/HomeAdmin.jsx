@@ -20,10 +20,9 @@ const HomeAdmin = () => {
     const [complain1, setComplain1] = useState("Loading...");
     const [complain2,setComplain2]= useState("Loading...")
     const [complain3,setComplain3]= useState("Loading...")
-      const [userData,setUserData] = useState([])
-      const [technicians, setTechnicians] = useState([]);
-      const [selectedTechnician, setSelectedTechnician] = useState('');
-      console.log(userData)
+    const [userData,setUserData] = useState([])
+    const [technicians, setTechnicians] = useState([]);
+    const [selectedTechnician, setSelectedTechnician] = useState('');
     const navigate = useNavigate()
 
     const [isLoadingComplaints, setIsLoadingComplaints] = useState(true);
@@ -65,9 +64,7 @@ const HomeAdmin = () => {
       }
     }
 
-    useEffect(()=>{
-      console.log(profile)
-    },[[profile]])
+  
 
     const fetchCountComplain = async()=>{
       
