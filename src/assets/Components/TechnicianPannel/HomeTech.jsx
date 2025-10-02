@@ -10,6 +10,7 @@ const HomeTech = () => {
     const [completed,setCompleted] = useState(0)
     const [selectedComplaint, setSelectedComplaint] = useState(null)
       const [loadingComplains, setLoadingComplains] = useState(false)
+    const [otpValue, setOtpValue] = useState('')
 
     const formatDate = (dateString) => {
         const date = new Date(dateString)
@@ -30,7 +31,6 @@ const HomeTech = () => {
                 }
             })
         setComplains(response.data.data)
-        // Optional success feedback on initial load can be noisy; skip toast here
         } catch (error) {
             toast.error(error?.response?.data?.message || "Failed to load complaints")
             
@@ -52,22 +52,26 @@ const HomeTech = () => {
             toast.error(error?.response?.data?.message || "Failed to load technician details")
         }
     }
-    const changeStatus = async (id)=>{
+    const changeStatus = async (id, verifyOtp) => 
+      {
       const accessToken = localStorage.getItem("accessToken")
       const data = {
-        id
+        id,
+        verifyOtp
       }
       try {
-        const response = await axios.post("https://resolvebackend.vercel.app/api/technician/changeStatus",data,{
-          headers:{
-            Authorization :  `Bearer ${accessToken}`
+        const response = await axios.post("https://resolvebackend.vercel.app/api/technician/changeStatus", data, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`
           }
         })
         toast.success("Status updated successfully")
+        // Clear OTP input after successful update
+        setOtpValue('')
         // Refresh complaints after status change
         fetchComplains()
         // Clear selected complaint if it was completed
-        if(selectedComplaint?._id === id) {
+        if (selectedComplaint?._id === id) {
           setSelectedComplaint(null)
         }
       } catch (error) {
@@ -335,21 +339,37 @@ const HomeTech = () => {
 
                     {/* Actions */}
                     <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
-                      <div className="flex gap-3">
+                      <div className="space-y-3">
                         {selectedComplaint.activeStatus === "ongoing" ? (
-                          <button 
-                            onClick={() => changeStatus(selectedComplaint._id)}
-                            className="flex-1 bg-emerald-600 text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                            Mark as Complete
-                          </button>
+                          <>
+                            <div className="flex gap-3">
+                              <input
+                                type="text"
+                                value={otpValue}
+                                onChange={(e) => setOtpValue(e.target.value)}
+                                placeholder="Enter verification OTP"
+                                className="flex-1 px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                maxLength={6}
+                              />
+                              <button 
+                                onClick={() => changeStatus(selectedComplaint._id, otpValue)}
+                                disabled={!otpValue.trim()}
+                                className="px-4 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                                Mark as Complete
+                              </button>
+                            </div>
+                            <p className="text-xs text-gray-500">
+                              Enter the verification OTP sent to the user to mark this complaint as completed.
+                            </p>
+                          </>
                         ) : (
                           <button 
                             disabled
-                            className="flex-1 bg-gray-300 text-gray-500 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2"
+                            className="w-full bg-gray-300 text-gray-500 px-4 py-2.5 rounded-lg text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -357,9 +377,6 @@ const HomeTech = () => {
                             Completed
                           </button>
                         )}
-                        <button className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors">
-                          Details
-                        </button>
                       </div>
                     </div>
                   </div>

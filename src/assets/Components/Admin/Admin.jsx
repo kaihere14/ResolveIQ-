@@ -131,8 +131,8 @@ const Admin = () => {
   return (
     <>
     <div className="bg-[#F4F6F8] w-full">
-      <div className="min-w-90 h-screen mx-5">
-        <Navbar />
+      <div className="min-w-90 h-screen mx-5">  
+        <Navbar/>
         <Outlet/>
       </div>
     </div>

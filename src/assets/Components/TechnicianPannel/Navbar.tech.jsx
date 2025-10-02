@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { BsHddNetworkFill } from "react-icons/bs"
 import { TbDoorExit } from "react-icons/tb"
 import { Menu, X } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 
 const Navbar2 = () => {
     const [isLogout, setIsLogout] = useState(false)
@@ -37,6 +38,31 @@ const Navbar2 = () => {
                                 <p className="text-sm font-semibold text-gray-900">ResolveIQ</p>
                                 <p className="text-xs text-gray-500">Technician Panel</p>
                             </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                        <NavLink
+                        to="/technician/home"
+                        className={({ isActive }) =>
+                            `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                             ${isActive 
+                                ? "text-[#3498DB] bg-white/20" 
+                                : "text-gray-800 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                        }
+                    >
+                        Home
+                    </NavLink>
+
+                    <NavLink
+                        to="/technician/profile"
+                        className={({ isActive }) =>
+                            `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                             ${isActive 
+                                ? "text-[#3498DB] bg-white/20" 
+                                : "text-gray-800 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                        }
+                    >
+                        User
+                    </NavLink>
                         </div>
 
                         {/* Right Actions */}
@@ -75,16 +101,42 @@ const Navbar2 = () => {
                     {/* Mobile Sheet */}
                     {isMobileMenuOpen && (
                         <div className="px-4 pb-4 pt-2 border-t border-white/20 bg-white/10 backdrop-blur-md rounded-b-xl">
-                            <button
-                                onClick={() => {
-                                    handleLogout()
-                                    setIsMobileMenuOpen(false)
-                                }}
-                                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-3 text-sm font-medium text-gray-800 hover:bg-white/20 active:bg-white/30"
-                            >
-                                <span>Logout</span>
-                                <TbDoorExit className="text-base" />
-                            </button>
+                            <div className='flex-col flex text-center gap-6'>
+                                    <NavLink
+                                            to="/technician/home"
+                                            className={({ isActive }) =>
+                                                `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                                                ${isActive 
+                                                    ? "text-[#3498DB] bg-white/20" 
+                                                    : "text-gray-800 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                                            }
+                                        >
+                                            Home
+                                        </NavLink>
+
+                                        <NavLink
+                                            to="/technician/profile"
+                                            className={({ isActive }) =>
+                                                `px-4 py-2 font-medium transition-all duration-200 rounded-lg
+                                                ${isActive 
+                                                    ? "text-[#3498DB] bg-white/20" 
+                                                    : "text-gray-800 hover:text-[#1F3A93] hover:bg-white/30"}` 
+                                            }
+                                        >
+                                            User
+                                        </NavLink>
+                                    
+                                <button
+                                    onClick={() => {
+                                        handleLogout()
+                                        setIsMobileMenuOpen(false)
+                                    }}
+                                    className="w-full inline-flex items-center justify-center gap-2 "
+                                >
+                                    <span>Logout</span>
+                                    <TbDoorExit className="text-base" />
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>

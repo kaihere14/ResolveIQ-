@@ -11,7 +11,8 @@ import UserRegister from './assets/Components/Admin/UserRegister.jsx';
 import HomeAdmin from './assets/Components/Admin/HomeAdmin.jsx';
 import OfferAdmin from './assets/Components/Admin/offerAdmin.jsx';
 import TechPannel from './assets/Components/TechnicianPannel/TechPannel.jsx';
-import HomeTech from './assets/Components/TechnicianPannel/homeTech.jsx';
+import HomeTech from './assets/Components/TechnicianPannel/HomeTech.jsx';
+import ProfleTech from './assets/Components/TechnicianPannel/ProfleTech.jsx';
 
 const router = createBrowserRouter([
   {
@@ -50,6 +51,10 @@ const router = createBrowserRouter([
       {
         path: "home",   // -> /admin/home
         element: <HomeTech />,
+      },
+      {
+        path: "profile",   // -> /admin/home
+        element: <ProfleTech />,
       },
     ],
   },
