@@ -12,8 +12,11 @@ import HomeAdmin from './assets/Components/Admin/HomeAdmin.jsx';
 import OfferAdmin from './assets/Components/Admin/offerAdmin.jsx';
 import ProfileAdmin from './assets/Components/Admin/ProfileAdmin.jsx';
 import TechPannel from './assets/Components/TechnicianPannel/TechPannel.jsx';
-import HomeTech from './assets/Components/TechnicianPannel/HomeTech.jsx';
+import HomeTech from './assets/Components/TechnicianPannel/ComplainTech.jsx';
 import ProfleTech from './assets/Components/TechnicianPannel/ProfleTech.jsx';
+import ProfileUser from './assets/Components/User_Pannel/ProfileUser.jsx';
+import ComplainUser from './assets/Components/User_Pannel/ComplainUser.jsx';
+import HomeUser from './assets/Components/User_Pannel/HomeUser.jsx';
 
 const router = createBrowserRouter([
   {
@@ -49,16 +52,30 @@ const router = createBrowserRouter([
   {
     path: "/user",
     element: <User/>,
+    children: [
+      {
+        path: "home",   // -> /user/home
+        element: <HomeUser />,
+      },
+      {
+        path: "complain",   // -> /user/complain
+        element: <ComplainUser />,
+      },
+      {
+        path: "profile",   // -> /user/profile
+        element: <ProfileUser />,
+      },
+    ],
   },{
     path: "/technician",
     element: <TechPannel/>,
     children: [
       {
-        path: "home",   // -> /admin/home
+        path: "home",   // -> /technician/home
         element: <HomeTech />,
       },
       {
-        path: "profile",   // -> /admin/home
+        path: "profile",   // -> /technician/profile
         element: <ProfleTech />,
       },
     ],

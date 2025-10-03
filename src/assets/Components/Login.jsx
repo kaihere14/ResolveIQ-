@@ -50,7 +50,7 @@ export default function LoginPage() {
   if (role === "admin") {
     return <Navigate to="/admin/home" replace />;
   } else if (role === "user") {
-    return <Navigate to="/user" replace />;
+    return <Navigate to="/user/home" replace />;
   } else if (role === "technician") {
     return <Navigate to="/technician/home" replace />;
   } else {

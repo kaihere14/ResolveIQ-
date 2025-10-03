@@ -61,7 +61,7 @@ const Navbar2 = () => {
                                 : "text-gray-800 hover:text-[#1F3A93] hover:bg-white/30"}` 
                         }
                     >
-                        User
+                        Profile
                     </NavLink>
                         </div>
 
