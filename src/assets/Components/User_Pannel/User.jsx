@@ -22,9 +22,7 @@ const User = () => {
         headers: {
           Authorization: `Bearer ${accessToken}`
         }
-      })
-      console.log(response.data.data)
-      
+      })      
       if(response.data.data[0].role ==="user"){
        setUser(true)
        setCheckingUSer(false)

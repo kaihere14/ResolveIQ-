@@ -36,7 +36,7 @@ const NavbarUser = () => {
                             </div>
                             <div className="leading-tight">
                                 <p className="text-sm font-semibold text-gray-900">ResolveIQ</p>
-                                <p className="text-xs text-gray-500">Technician Panel</p>
+                                <p className="text-xs text-gray-500">User Panel</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
