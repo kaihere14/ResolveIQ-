@@ -10,33 +10,79 @@ const TechPannel = () => {
 
   
   const verifyTech = async () => {
-    const accessToken = localStorage.getItem("accessToken")
-    setCheckTech(true)
+    const accessToken = localStorage.getItem("accessToken");
+    const refreshToken = localStorage.getItem("refreshToken");
+    
+    setCheckTech(true);
+  
+    const clearAuth = () => {
+      localStorage.setItem("accessToken", "");
+      localStorage.setItem("refreshToken", "");
+      localStorage.setItem("role", "");
+      setIsTech(false);
+    };
+  
+    const checkRole = async (token) => {
+      const response = await axios.get(
+        "https://resolvebackend.vercel.app/api/users/checkRole",
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const role = response.data.data[0].role;
+      return role === "technician" || role === "admin";
+    };
+  
     try {
-      const response = await axios.get("https://resolvebackend.vercel.app/api/users/checkRole", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`
-        }
-      })
+      // Try with current access token
+      const isValid = await checkRole(accessToken);
+      setIsTech(isValid);
       
-      if(response.data.data[0].role ==="technician"||response.data.data[0].role ==="admin"){
-        setCheckTech(false)
-        setIsTech(true)
-      }else{
-        setCheckTech(false)
-        setIsTech(false)
-        localStorage.setItem("accessToken","")
-        localStorage.setItem("refreshToken","")
-        localStorage.setItem("role","")
+      if (!isValid) {
+        clearAuth();
       }
     } catch (error) {
-      setIsTech(false)
-      setCheckTech(false)
-      localStorage.setItem("accessToken","")
-      localStorage.setItem("refreshToken","")
-      localStorage.setItem("role","")
+      // Access token failed, try refresh token
+      if (!refreshToken) {
+        clearAuth();
+        return;
+      }
+  
+      try {
+        const response = await axios.post(
+          "https://resolvebackend.vercel.app/api/users/refresh",
+          { refreshToken2: refreshToken }
+        );
+        
+        const newAccessToken = response.data.data.accessToken;
+        localStorage.setItem("accessToken", newAccessToken);
+  
+        // Retry with new token
+        try {
+          const isValid = await checkRole(newAccessToken);
+          
+          if (isValid) {
+            localStorage.setItem("role", "technician");
+            setIsTech(true);
+          } else {
+            clearAuth();
+          }
+        } catch {
+          clearAuth();
+        }
+      } catch (refreshError) {
+        // Refresh token failed
+        toast.error(
+          refreshError.response?.data?.message || 
+          "Session expired. Please login again."
+        );
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.setItem("role", "");
+        setIsTech(false);
+      }
+    } finally {
+      setCheckTech(false);
     }
-  }
+  };
 
   useEffect(() => {
     verifyTech()
